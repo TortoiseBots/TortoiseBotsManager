@@ -2,6 +2,15 @@
 
 All notable changes to TortoiseBotsManager are documented here.
 
+## v2.5.1 (2026-11-30)
+
+- chore: drop a committed Python cache file [#106](https://github.com/TortoiseBots/TortoiseBotsManager/pull/106)
+- ci: changelog from pull request titles, no AI model [#105](https://github.com/TortoiseBots/TortoiseBotsManager/pull/105)
+- fix: changelog model settings come from the organisation [#104](https://github.com/TortoiseBots/TortoiseBotsManager/pull/104)
+- fix: post each release to the addon's thread on the new Discord [#103](https://github.com/TortoiseBots/TortoiseBotsManager/pull/103)
+
+---
+
 ## v2.5.0 (2026-11-26)
 
 ### Armory & Gear Readiness
