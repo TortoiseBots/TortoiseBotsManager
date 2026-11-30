@@ -2522,6 +2522,18 @@ TB.CloseOrderWindow()
 lastPopupShown = nil
 assert(TB.OpenOrderWindow("Guildy") == true and lastPopupShown == nil, "a claimed bot opens without asking")
 TB.CloseOrderWindow()
+-- An offline alt, or one in your party, is listed but takes no order.
+TB.OnSystemMessage("TBM:CLAIMED_BEGIN|3")
+TB.OnSystemMessage("TBM:CLAIMED|306|Myalt|8|40|online|0|Ironforge|0|-|1")
+TB.OnSystemMessage("TBM:CLAIMED|307|Sleepy|1|20|offline|0|-|0|-|1")
+TB.OnSystemMessage("TBM:CLAIMED|308|Partyalt|5|30|online|1|Ironforge|0|-|1")
+TB.OnSystemMessage("TBM:CLAIMED_END")
+for _, name in ipairs({ "Sleepy", "Partyalt" }) do
+    lastPopupShown = nil
+    assert(TB.GetClaimedEntry(name).alt == true, name .. " is listed as an alt")
+    assert(TB.OpenOrderWindow(name) == false and lastPopupShown == nil
+        and TB.GetOrderWindowBot() ~= name, name .. " opens no order window")
+end
 do
     local labels = {}
     TB.BuildGuildRowMenu("Myalt", function(item) table.insert(labels, item.text) end)
