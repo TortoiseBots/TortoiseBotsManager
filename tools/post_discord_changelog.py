@@ -7,7 +7,7 @@ to a Discord webhook thread for TortoiseBotsManager.
 
 Usage:
   export DISCORD_WEBHOOK_URL="https://discord.com/api/webhooks/..."
-  export THREAD_ID="1576938129439330334"
+  export THREAD_ID="1576937753688412241"
   python3 tools/post_discord_changelog.py --notes /tmp/discord_notes.md --title "TortoiseBotsManager Update" --tag "v2026-09-21"
 """
 

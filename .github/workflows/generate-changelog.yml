@@ -202,5 +202,5 @@ jobs:
             --title "TortoiseBotsManager ${{ steps.version.outputs.release_tag }}" \
             --tag "${{ steps.version.outputs.release_tag }}" \
             --repo "TortoiseBots/TortoiseBotsManager" \
-            --thread-id "1576938129439330334" \
+            --thread-id "1576937753688412241" \
             --username "TortoiseBotsManager Releases"
