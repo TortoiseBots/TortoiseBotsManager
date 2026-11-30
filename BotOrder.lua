@@ -4163,6 +4163,13 @@ local altPass = nil
 local function confirmAltOrder(bot, again)
     local entry = TB.GetClaimedEntry and TB.GetClaimedEntry(bot)
     if not (entry and entry.alt) or altPass == bot then return true end
+    -- An offline alt, or one still in your party, does not run orders.
+    if not entry.online or entry.group then
+        if TB.SetStatus then
+            TB.SetStatus(bot .. " takes orders only while it plays on its own: log it in as a bot, then remove it from your party.", "muted")
+        end
+        return false
+    end
     StaticPopupDialogs["TORTOISEBOTSMANAGER_ALT_ORDER"] = {
         text = bot .. " is your own character, not a guild bot.\n\nAn order spends " .. bot
             .. "'s own gold and sends what it gets to the guild bank or by mail. Are you sure?",
