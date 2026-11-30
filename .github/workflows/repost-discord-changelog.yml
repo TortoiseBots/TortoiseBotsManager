@@ -1,7 +1,7 @@
 name: Re-post Discord changelog
 
-# Manual re-post of one release's CHANGELOG.md section to the Discord
-# changelog thread, for a release whose automatic post was missing or
+# Manual re-post of one release's CHANGELOG.md section to the addon's
+# Discord thread, for a release whose automatic post was missing or
 # incomplete. Touches neither CHANGELOG.md, the version, tags nor releases.
 on:
   workflow_dispatch:
@@ -9,18 +9,14 @@ on:
       release_tag:
         description: "Release tag whose CHANGELOG.md section is posted (e.g. v1.2.0)"
         required: true
-      thread_id:
-        description: "Changelog thread ID (empty = the repository setting)"
-        required: false
-        default: ""
 
 permissions:
   contents: read
 
 jobs:
   repost:
-    # Manual Discord posts: repository owner only.
-    if: github.actor == github.repository_owner
+    # Manual Discord posts: Sagiroth only.
+    if: github.actor == 'Sagiroth'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -54,12 +50,12 @@ jobs:
 
       - name: Post the changelog to Discord
         env:
-          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_CHANGELOG_WEBHOOK_URL || secrets.DISCORD_WEBHOOK_URL }}
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
         run: |
           python3 tools/post_discord_changelog.py \
             --notes /tmp/discord_notes.md \
             --title "TortoiseBotsManager ${{ inputs.release_tag }}" \
             --tag "${{ inputs.release_tag }}" \
-            --repo "Sagiroth/TortoiseBotsManager" \
-            --thread-id "${{ inputs.thread_id || vars.DISCORD_CHANGELOG_THREAD_ID || secrets.DISCORD_CHANGELOG_THREAD_ID || '1559276000293158953' }}" \
+            --repo "TortoiseBots/TortoiseBotsManager" \
+            --thread-id "1576938129439330334" \
             --username "TortoiseBotsManager Releases"
