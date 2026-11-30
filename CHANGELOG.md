@@ -2,6 +2,12 @@
 
 All notable changes to TortoiseBotsManager are documented here.
 
+## v2.5.2 (2026-11-30)
+
+- fix: Guild tab explains why an offline or in-party alt takes no order [#107](https://github.com/TortoiseBots/TortoiseBotsManager/pull/107)
+
+---
+
 ## v2.5.1 (2026-11-30)
 
 - chore: drop a committed Python cache file [#106](https://github.com/TortoiseBots/TortoiseBotsManager/pull/106)
