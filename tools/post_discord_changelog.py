@@ -7,7 +7,7 @@ to a Discord webhook thread for TortoiseBotsManager.
 
 Usage:
   export DISCORD_WEBHOOK_URL="https://discord.com/api/webhooks/..."
-  export THREAD_ID="1542647578548772954"
+  export THREAD_ID="1576937753688412241"
   python3 tools/post_discord_changelog.py --notes /tmp/discord_notes.md --title "TortoiseBotsManager Update" --tag "v2026-09-21"
 """
 
@@ -71,18 +71,14 @@ def send_discord_message(url, payload, method="POST"):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Post changelog or release announcement to Discord webhook thread.")
-    parser.add_argument("--notes", default="", help="Path to markdown release notes file (optional if --short).")
+    parser = argparse.ArgumentParser(description="Post a release changelog to a Discord webhook thread.")
+    parser.add_argument("--notes", default="", help="Path to markdown release notes file.")
     parser.add_argument("--title", default="TortoiseBotsManager Update", help="Title for the announcement.")
     parser.add_argument("--tag", default="", help="Release tag or version identifier.")
-    parser.add_argument("--repo", default="Sagiroth/TortoiseBotsManager", help="GitHub repository name.")
+    parser.add_argument("--repo", default="TortoiseBots/TortoiseBotsManager", help="GitHub repository name.")
     parser.add_argument("--thread-id", default="", help="Target Discord thread ID.")
     parser.add_argument("--username", default="TortoiseBotsManager Releases", help="Webhook bot display name.")
     parser.add_argument("--avatar-url", default="", help="Optional bot avatar image URL.")
-    parser.add_argument("--short", action="store_true", help="Post a concise release announcement with download link instead of full changelog dump.")
-    parser.add_argument("--edit-message-id", default="", help="Optional Discord message ID to edit in place.")
-    parser.add_argument("--delete-message-id", default="", help="Optional Discord message ID to delete.")
-    parser.add_argument("--changelog-thread-id", default="", help="With --short: link to this Discord changelog thread instead of previewing the notes.")
     args = parser.parse_args()
 
     webhook_url = os.environ.get("DISCORD_WEBHOOK_URL", "").strip()
@@ -99,20 +95,6 @@ def main():
     post_url = f"{base_webhook}?{'&'.join(query_params)}"
     fallback_url = f"{base_webhook}?wait=true"
 
-    if args.delete_message_id:
-        del_url = f"{base_webhook}/messages/{args.delete_message_id}"
-        if thread_id:
-            del_url += f"?thread_id={thread_id}"
-        print(f"Deleting Discord message {args.delete_message_id}...")
-        success, code = send_discord_message(del_url, payload=None, method="DELETE")
-        if not success and thread_id and code in (400, 404):
-            print("Retrying delete without thread_id...", file=sys.stderr)
-            success, _ = send_discord_message(f"{base_webhook}/messages/{args.delete_message_id}", payload=None, method="DELETE")
-        if not success:
-            sys.exit(1)
-        print(f"Successfully deleted Discord message {args.delete_message_id}.")
-        return
-
     release_url = f"https://github.com/{args.repo}/releases/tag/{args.tag}" if args.tag else f"https://github.com/{args.repo}"
     download_url = f"https://github.com/{args.repo}/releases/download/{args.tag}/TortoiseBotsManager.zip" if args.tag else ""
 
@@ -121,71 +103,6 @@ def main():
         with open(args.notes, "r", encoding="utf-8") as f:
             notes_text = f.read().strip()
 
-    if args.short:
-        embed_title = f"{args.title}"
-        if args.tag and args.tag not in args.title:
-            embed_title += f" • {args.tag}"
-
-        desc_parts = [
-            f"A new release of **TortoiseBotsManager Addon** ({args.tag or 'latest'}) is now available.",
-            ""
-        ]
-        if notes_text and not args.changelog_thread_id:
-            preview = notes_text[:600]
-            if len(notes_text) > 600:
-                last_nl = preview.rfind("\n")
-                if last_nl > 200:
-                    preview = preview[:last_nl]
-                preview += "\n..."
-            desc_parts.append(preview)
-            desc_parts.append("")
-
-        desc_parts.append(f"**[Download Addon & View Changelog on GitHub]({release_url})**")
-        if args.changelog_thread_id:
-            # A thread is a channel: <#id> renders as a link to it.
-            desc_parts.append(f"**What changed:** <#{args.changelog_thread_id}>")
-
-        embed = {
-            "title": embed_title,
-            "url": release_url,
-            "description": "\n".join(desc_parts),
-            "color": 0x3498DB,  # Nice Addon Blue
-            "footer": {
-                "text": f"{args.repo} • Released via GitHub Actions",
-            }
-        }
-        if download_url:
-            embed["fields"] = [
-                {
-                    "name": "⬇️ Direct Download (.zip)",
-                    "value": f"[Download TortoiseBotsManager.zip]({download_url})",
-                    "inline": False,
-                }
-            ]
-
-        payload = {
-            "username": args.username,
-            "embeds": [embed]
-        }
-        if args.avatar_url:
-            payload["avatar_url"] = args.avatar_url
-
-        target_url = f"{base_webhook}/messages/{args.edit_message_id}?{'&'.join(query_params)}" if args.edit_message_id else post_url
-        method = "PATCH" if args.edit_message_id else "POST"
-
-        success, code = send_discord_message(target_url, payload, method=method)
-        if not success and thread_id and code in (400, 404):
-            print(f"Warning: Discord thread {thread_id} failed with HTTP {code}. Retrying directly to root webhook...", file=sys.stderr)
-            fallback_target = f"{base_webhook}/messages/{args.edit_message_id}?wait=true" if args.edit_message_id else fallback_url
-            success, _ = send_discord_message(fallback_target, payload, method=method)
-        if not success:
-            sys.exit(1)
-
-        action_word = "edited" if args.edit_message_id else "posted"
-        print(f"Successfully {action_word} release announcement in Discord thread {thread_id or 'channel'}.")
-        return
-
-    # Full changelog mode
     if not args.notes or not os.path.exists(args.notes):
         print(f"Error: Notes file not found at {args.notes}", file=sys.stderr)
         sys.exit(1)
